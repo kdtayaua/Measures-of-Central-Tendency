@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Data Detectives: Mean, Median, Mode Challenge!</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --dark: #2f3e46;
+            --light: #f7fff7;
+            --accent: #ffe66d;
+            --correct: #a7c957;
+            --wrong: #f26419;
+            --tabs: #a29bfe;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            color: var(--dark);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            background-color: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            border: 4px solid var(--secondary);
+            margin: 10px auto;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin: 5px 0;
+            text-shadow: 2px 2px 0px var(--accent);
+        }
+
+        h2 {
+            color: var(--dark);
+            font-size: 1.3rem;
+            margin: 10px 0;
+        }
+
+        p {
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        /* Interactive Lesson Section Styles */
+        .lesson-container {
+            background-color: #f1f2f6;
+            border: 3px solid var(--tabs);
+            border-radius: 15px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .lesson-title {
+            background-color: var(--tabs);
+            color: white;
+            padding: 10px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .tabs-menu {
+            display: flex;
+            background: #dfe4ea;
+            border-bottom: 2px solid #ced6e0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            color: #57606f;
+            border-radius: 0;
+            margin: 0;
+            box-shadow: none;
+            transition: background 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: white;
+            color: var(--dark);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .lesson-content {
+            padding: 15px;
+            background-color: white;
+            min-height: 130px;
+            font-size: 0.9rem;
+        }
+
+        .example-badge {
+            background-color: var(--accent);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+
+        /* Score & Gameplay structures */
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--light);
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border: 2px dashed var(--primary);
+        }
+
+        .score-box { color: var(--primary); }
+        .streak-box { color: var(--secondary); }
+
+        .scenario-box {
+            background: #f8f9fa;
+            border-left: 5px solid var(--accent);
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 0 12px 12px 0;
+            font-style: italic;
+            font-size: 1rem;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .data-display {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+            min-height: 45px;
+        }
+
+        .data-card {
+            background-color: var(--accent);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 2px 2px 0px var(--dark);
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin: 10px 0;
+            padding: 0 5px;
+        }
+
+        /* Three Columns for Mean, Median, and Mode */
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 520px) {
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            .data-card {
+                font-size: 1.1rem;
+                padding: 6px 12px;
+            }
+        }
+
+        .input-group {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            max-width: 120px;
+            padding: 8px;
+            font-size: 16px; 
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .feedback {
+            font-weight: bold;
+            margin-top: 4px;
+            font-size: 0.85rem;
+            min-height: 16px;
+        }
+
+        .correct { color: var(--correct); }
+        .incorrect { color: var(--wrong); }
+
+        button.action-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 0px #d94e4e;
+            font-family: inherit;
+            width: 100%;
+            max-width: 280px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button.action-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0px #d94e4e;
+        }
+    </style>
+</head>
+<body onload="switchTab('mean'); generateData();">
+
+    <div class="game-container">
+        <h1>📊 Data Detectives HQ! 🔍</h1>
+        
+        <div class="lesson-container">
+            <p class="lesson-title">🕵️‍♂️ Detective Training Academy</p>
+            <div class="tabs-menu">
+                <button class="tab-btn active" id="tab-mean" onclick="switchTab('mean')">Mean</button>
+                <button class="tab-btn" id="tab-median" onclick="switchTab('median')">Median</button>
+                <button class="tab-btn" id="tab-mode" onclick="switchTab('mode')">Mode</button>
+            </div>
+            <div class="lesson-content" id="lesson-text">
+                </div>
+        </div>
+
+        <h2>💼 Active Case Files</h2>
+        <p>Analyze the numbers below and track down the 3 core values!</p>
+
+        <div class="score-board">
+            <div class="score-box">⭐ Score: <span id="score">0</span></div>
+            <div class="streak-box">🔥 Streak: <span id="streak">0</span></div>
+        </div>
+
+        <div class="scenario-box" id="scenario">
+            Loading problem case values...
+        </div>
+
+        <div class="data-display" id="data-container"></div>
+
+        <div class="hint">💡 <em>Tip: Use a piece of scratch paper to rearrange the data from lowest to highest!</em></div>
+
+        <div class="input-grid">
+            <div class="input-group">
+                <label for="mean-input">Mean (Average)</label>
+                <input type="number" id="mean-input" step="0.01" placeholder="?">
+                <div class="feedback" id="mean-feedback"></div>
+            </div>
+            <div class="input-group">
+                <label for="median-input">Median (Middle)</label>
+                <input type="number" id="median-input" step="0.05" placeholder="?">
+                <div class="feedback" id="median-feedback"></div>
+            </div>
+            <div class="input-group">
+                <label for="mode-input">Mode (Most Frequent)</label>
+                <input type="text" id="mode-input" placeholder="?">
+                <div class="feedback" id="mode-feedback"></div>
+            </div>
+        </div>
+
+        <button class="action-btn" id="action-btn" onclick="checkAnswers()">Submit Answers! 🚀</button>
+    </div>
+
+    <script>
+        let score = 0;
+        let streak = 0;
+        let currentAnswers = {};
+        let isSubmitted = false;
+
+        // Lesson Database Content Configurations
+        const lessons = {
+            mean: `<strong>The Mean</strong> is the average of the numbers. To find it, <b>ADD</b> all the numbers together, then <b>DIVIDE</b> by how many items there are!<br>
+            <span class="example-badge">Example:</span> For numbers 2, 4, 9:<br>
+            1️⃣ Add: 2 + 4 + 9 = 15<br>
+            2️⃣ Divide by 3 items: 15 ÷ 3 = <b>5</b>`,
+            
+            median: `<strong>The Median</strong> is the absolute middle value. First, rearrange the numbers from <b>least to greatest</b>!<br>
+            • If the total count is <b>Odd</b>, pick the perfect middle number.<br>
+            • If the total count is <b>Even</b>, add the two middle numbers and divide by 2.<br>
+            <span class="example-badge">Example:</span> 3, 5, 8 ➡️ The middle is <b>5</b>.`,
+            
+            mode: `<strong>The Mode</strong> is the number that appears <b>the most frequent amount of times</b>.<br>
+            • If two numbers tie for appearing the most, you have 2 modes!<br>
+            • If every single number appears exactly once, type <b>none</b>.<br>
+            <span class="example-badge">Example:</span> In 4, 7, 7, 9 ➡️ 7 appears twice, so the mode is <b>7</b>.`
+        };
+
+        function switchTab(type) {
+            // Manage UI active styles on tabs
+            document.getElementById('tab-mean').classList.remove('active');
+            document.getElementById('tab-median').classList.remove('active');
+            document.getElementById('tab-mode').classList.remove('active');
+            
+            document.getElementById(`tab-${type}`).classList.add('active');
+            document.getElementById('lesson-text').innerHTML = lessons[type];
+        }
+
+        const scenarios = [
+            { text: "Friends calculated their skateboard jump gaps (in meters):", decimals: true },
+            { text: "An animal clinic noted weights of newborn puppies (in kg):", decimals: true },
+            { text: "Students logged the total slices of pizza they ate this semester:", decimals: false },
+            { text: "A gamer tracked their match victories over a full week:", decimals: false },
+            { text: "Temperature checks recorded during a classroom experiment (°C):", decimals: true },
+            { text: "Total minutes students spent dancing to trending reels today:", decimals: false }
+        ];
+
+        function generateData() {
+            const scenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+            document.getElementById('scenario').innerText = scenario.text;
+
+            const setSize = Math.floor(Math.random() * 3) + 5; // 5 to 7 items
+            let data = [];
+
+            const basicMode = scenario.decimals ? (Math.floor(Math.random() * 50) + 10) / 10 : Math.floor(Math.random() * 12) + 2;
+            const modeCount = Math.floor(Math.random() * 2) + 2; 
+
+            for(let i=0; i<modeCount; i++) {
+                data.push(basicMode);
+            }
+
+            while(data.length < setSize) {
+                let num = scenario.decimals ? (Math.floor(Math.random() * 80) + 10) / 10 : Math.floor(Math.random() * 15) + 1;
+                data.push(num);
+            }
+
+            data.sort(() => Math.random() - 0.5);
+            displayData(data);
+            calculateAnswers(data);
+        }
+
+        function displayData(data) {
+            const container = document.getElementById('data-container');
+            container.innerHTML = '';
+            data.forEach(num => {
+                const card = document.createElement('div');
+                card.className = 'data-card';
+                card.innerText = num;
+                container.appendChild(card);
+            });
+        }
+
+        function calculateAnswers(data) {
+            const sorted = [...data].sort((a, b) => a - b);
+            const sum = sorted.reduce((a, b) => a + b, 0);
+            const mean = Math.round((sum / data.length) * 100) / 100; 
+
+            let median;
+            const mid = Math.floor(sorted.length / 2);
+            if (sorted.length % 2 !== 0) {
+                median = sorted[mid];
+            } else {
+                median = Math.round(((sorted[mid - 1] + sorted[mid]) / 2) * 100) / 100;
+            }
+
+            const counts = {};
+            let maxCount = 0;
+            let modes = [];
+            
+            sorted.forEach(num => {
+                counts[num] = (counts[num] || 0) + 1;
+                if (counts[num] > maxCount) maxCount = counts[num];
+            });
+
+            if (maxCount > 1) {
+                for (let num in counts) {
+                    if (counts[num] === maxCount) modes.push(Number(num));
+                }
+            } else {
+                modes = ["none"];
+            }
+            modes.sort((a,b) => a-b);
+
+            currentAnswers = { mean, median, modes };
+        }
+
+        function checkAnswers() {
+            if (isSubmitted) {
+                resetForm();
+                generateData();
+                return;
+            }
+
+            const userMean = parseFloat(document.getElementById('mean-input').value);
+            const userMedian = parseFloat(document.getElementById('median-input').value);
+            const userModeStr = document.getElementById('mode-input').value.trim().toLowerCase();
+
+            let allCorrect = true;
+
+            // Mean Validation
+            if (userMean === currentAnswers.mean) {
+                showFeedback('mean-feedback', '✅ Correct!', 'correct');
+            } else {
+                showFeedback('mean-feedback', `❌ Ans: ${currentAnswers.mean}`, 'incorrect');
+                allCorrect = false;
+            }
+
+            // Median Validation
+            if (userMedian === currentAnswers.median) {
+                showFeedback('median-feedback', '✅ Correct!', 'correct');
+            } else {
+                showFeedback('median-feedback', `❌ Ans: ${currentAnswers.median}`, 'incorrect');
+                allCorrect = false;
+            }
+
+            // Mode Validation
+            let modeCorrect = false;
+            if (currentAnswers.modes.includes("none")) {
+                if (userModeStr === "none" || userModeStr === "0") modeCorrect = true;
+            } else {
+                let userModes = userModeStr.split(/[\s,]+/).map(Number).filter(n => !isNaN(n)).sort((a,b) => a-b);
+                if (JSON.stringify(userModes) === JSON.stringify(currentAnswers.modes)) modeCorrect = true;
+            }
+
+            if (modeCorrect) {
+                showFeedback('mode-feedback', '✅ Correct!', 'correct');
+            } else {
+                showFeedback('mode-feedback', `❌ Ans: ${currentAnswers.modes.join(', ')}`, 'incorrect');
+                allCorrect = false;
+            }
+
+            if (allCorrect) {
+                score += 10;
+                streak += 1;
+            } else {
+                streak = 0;
+            }
+
+            document.getElementById('score').innerText = score;
+            document.getElementById('streak').innerText = streak;
+
+            const actionBtn = document.getElementById('action-btn');
+            actionBtn.innerText = "Next Case! ➡️";
+            actionBtn.style.backgroundColor = "var(--secondary)";
+            actionBtn.style.boxShadow = "0 4px 0px #3ba39b";
+            isSubmitted = true;
+        }
+
+        function showFeedback(id, text, className) {
+            const el = document.getElementById(id);
+            el.innerText = text;
+            el.className = `feedback ${className}`;
+        }
+
+        function resetForm() {
+            document.getElementById('mean-input').value = '';
+            document.getElementById('median-input').value = '';
+            document.getElementById('mode-input').value = '';
+
+            showFeedback('mean-feedback', '', '');
+            showFeedback('median-feedback', '', '');
+            showFeedback('mode-feedback', '', '');
+
+            const actionBtn = document.getElementById('action-btn');
+            actionBtn.innerText = "Submit Answers! 🚀";
+            actionBtn.style.backgroundColor = "var(--primary)";
+            actionBtn.style.boxShadow = "0 4px 0px #d94e4e";
+            isSubmitted = false;
+        }
+    </script>
+</body>
+</html>
